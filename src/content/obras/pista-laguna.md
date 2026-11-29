@@ -3,11 +3,11 @@ nome: "Pista Laguna"
 cidade: "Laguna"
 uf: "SC"
 tipo: ["Street"]
-status: "em_execucao"
-cliente: "Prefeitura de Laguna"
-duracao: "Abr/2026 a Set/2026"
+status: "concluida"
+cliente: "Udesc Laguna"
+duracao: "Abr/2026 a Out/2026"
 area_m2: 260
-capa: "./../../assets/obras/pista-laguna/img-2337.jpeg"
+capa: "./../../assets/obras/pista-laguna/whatsapp-image-2026-11-28-at-21-21-00.jpeg"
 etapas:
   - nome: "Pista de laguna"
     peso: 100
@@ -36,7 +36,7 @@ etapas:
       - "./../../assets/obras/pista-laguna/f1b3e8f9-5f25-41c6-9c74-9b829243e6ac.jpeg"
       - "./../../assets/obras/pista-laguna/0d1f0653-1a45-434e-93e2-46c7ca92e959.jpeg"
 atualizado_em: 2026-11-25
-destaque: false
+destaque: true
 ordem: 1
 ---
 
