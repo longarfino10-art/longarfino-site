@@ -6,26 +6,33 @@
       "tipo": "principal"
     },
     {
-      "obra": "park-abraao"
+      "obra": "park-abraao",
+      "marcador": {
+        "x": 61,
+        "y": 34
+      }
     },
     {
-      "obra": "pista-trindade"
+      "obra": "pista-trindade",
+      "marcador": {
+        "x": 68,
+        "y": 41
+      }
     },
     {
       "obra": "ct-curitiba",
       "marcador": {
-        "x": 53,
-        "y": 43
+        "x": 59,
+        "y": 50
       }
     },
     {
-      "obra": "pista-morrinhos"
-    },
-    {
-      "obra": "pista-laguna"
-    },
-    {
-      "obra": "pista-cocau-do-sul"
+      "obra": "pista-morrinhos",
+      "foto": "./../../assets/obras/pista-morrinhos/img_7512.jpeg",
+      "marcador": {
+        "x": 59,
+        "y": 41
+      }
     }
   ]
 }
