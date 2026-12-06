@@ -21,13 +21,9 @@ fotos:
   - "./../../assets/obras/pista-palhoca/img_3404.jpeg"
   - "./../../assets/obras/pista-palhoca/img_3462.jpeg"
   - "./../../assets/obras/pista-palhoca/img_3613.jpeg"
-destaque: false
+destaque: true
 ordem: 6
 ---
 
 Execução da pista de skate street de Palhoça, em Santa Catarina. São 312 m²
 concluídos em janeiro de 2023, em concreto armado com acabamento liso.
-
-<!-- PROVISÓRIO: esta obra ficou sem estudo de caso porque a descrição
-     disponível estava trocada com a de Indaial, tanto no arquivo do Drive
-     quanto na página do site antigo. Falta o texto real do Lucas. -->

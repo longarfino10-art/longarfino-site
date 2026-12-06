@@ -21,7 +21,7 @@ fotos:
   - "./../../assets/obras/skate-street-indaial/img_6513.jpeg"
   - "./../../assets/obras/skate-street-indaial/img_6518.jpeg"
   - "./../../assets/obras/skate-street-indaial/img_6523.jpeg"
-destaque: false
+destaque: true
 ordem: 5
 ---
 

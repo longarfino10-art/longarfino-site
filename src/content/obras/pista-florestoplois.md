@@ -28,7 +28,7 @@ etapas:
     peso: 25
     situacao: "a_fazer"
 atualizado_em: 2026-11-29
-destaque: false
+destaque: true
 ordem: 1
 ---
 
