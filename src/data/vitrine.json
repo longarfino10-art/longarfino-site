@@ -36,10 +36,15 @@
     },
     {
       "obra": "pista-florestoplois",
+      "foto": "./../../assets/obras/pista-florestoplois/florestopoli-fundacao-3.jpeg",
       "marcador": {
         "x": 64,
         "y": 65
       }
+    },
+    {
+      "obra": "skate-street-indaial",
+      "foto": "./../../assets/obras/skate-street-indaial/img_6513.jpeg"
     }
   ]
 }
