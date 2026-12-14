@@ -25,3 +25,6 @@
 # PENDENTE: as URLs de /services/<slug>/ ainda não foram levantadas
 # A /politica-de-privacidade tem a mesma URL no site novo — não precisa de
 # regra, e mapear para si mesma pode gerar loop.
+# Nome digitado com erro no cadastro (13/12): o endereço antigo leva ao certo
+/obras/pista-florestoplois /obras/pista-florestopolis/ 301
+/obras/pista-florestoplois/ /obras/pista-florestopolis/ 301

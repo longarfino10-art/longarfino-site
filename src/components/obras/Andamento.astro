@@ -40,14 +40,14 @@ const chapeu = emExecucao ? 'Acompanhamento' : 'Registro';
             </div>
 
             {e.fotos.length > 0 && (
-              <div class="etapa-fotos">
+              <div class="etapa-fotos" data-galeria>
                 {e.fotos.map((foto: any, i: number) => (
                   <figure class="ph">
                     <Image
                       src={foto}
                       alt={`${nome} — ${e.nome}, foto ${i + 1}`}
-                      widths={[400, 800]}
-                      sizes="(max-width: 860px) 50vw, 25vw"
+                      widths={[400, 800, 1600]}
+                      sizes="(max-width: 860px) 82vw, 25vw"
                       loading="lazy"
                     />
                   </figure>
@@ -131,7 +131,22 @@ const chapeu = emExecucao ? 'Acompanhamento' : 'Registro';
   }
   .etapa-fotos .ph { aspect-ratio: 4 / 3 }
 
+  /* Celular: duas por linha deixava a foto do tamanho de um selo. Vira uma
+     faixa que corre de lado, foto grande, a próxima aparecendo na borda
+     para mostrar que tem mais. Tocar abre em tela cheia (VerFotos). */
   @media (max-width: 860px) {
-    .etapa-fotos { grid-template-columns: repeat(2, 1fr) }
+    .etapa-fotos {
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      overscroll-behavior-x: contain;
+      margin-right: calc(var(--pad) * -1);
+      padding-right: var(--pad);
+      scrollbar-width: none;
+    }
+    .etapa-fotos::-webkit-scrollbar { display: none }
+    .etapa-fotos .ph { flex: 0 0 82%; scroll-snap-align: start }
+    .etapa-fotos .ph:only-child { flex-basis: 100% }
   }
 </style>

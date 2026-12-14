@@ -65,8 +65,6 @@ const obras = Object.entries(crus)
   })
   .sort((a, b) => String(a.nome).localeCompare(String(b.nome)));
 
-const hoje = new Date().toISOString().slice(0, 10);
-
 // Vitrine da capa: configuração publicada e a miniatura da foto principal
 // (a única foto da vitrine que não pertence a uma obra). Se o Lucas já
 // subiu uma capa própria, a miniatura é dela.
@@ -184,7 +182,7 @@ const ETAPAS_PADRAO = [
 
         <button class="escolha" data-modo="nova" type="button">
           <b class="d">Cadastrar obra nova</b>
-          <span>Ficha completa de uma obra que ainda não está no site</span>
+          <span>Obra que ainda não está no site — em execução ou já entregue</span>
         </button>
 
         <button class="escolha" data-modo="editar" type="button">
@@ -209,8 +207,8 @@ const ETAPAS_PADRAO = [
       </div>
 
       <p class="aviso oculto" id="sem-obra">
-        Nenhuma obra em execução no site ainda. Para começar, use <b>Cadastrar obra nova</b>
-        — ela já entra como em execução.
+        Nenhuma obra em execução no site agora. Para pôr uma na rua, use <b>Cadastrar obra nova</b>
+        e marque <b>Em execução</b>.
       </p>
     </section>
 
@@ -229,10 +227,21 @@ const ETAPAS_PADRAO = [
 
       <!-- ficha: obra nova e edição -->
       <div id="ficha" class="oculto">
+        <!-- situação primeiro: ela decide o resto da tela (etapas ou galeria) -->
+        <div class="campo" id="campo-situacao">
+          <span class="rot">Situação</span>
+          <div class="pastilhas">
+            <button class="pastilha" type="button" data-status="em_execucao">Em execução</button>
+            <button class="pastilha" type="button" data-status="concluida">Já entregue</button>
+          </div>
+          <span class="dica" id="situacao-dica"></span>
+        </div>
+
         <div class="grade2">
           <div class="campo">
             <label class="rot" for="nome">Nome da obra</label>
             <input class="entrada" id="nome" type="text" placeholder="Ex.: Pista Laguna" />
+            <span class="dica" id="endereco"></span>
           </div>
           <div class="campo">
             <label class="rot" for="cidade">Cidade</label>
@@ -258,6 +267,10 @@ const ETAPAS_PADRAO = [
             <label class="rot" for="duracao">Período</label>
             <input class="entrada" id="duracao" type="text" placeholder="Ex.: out/2026 a mar/2027" />
           </div>
+          <div class="campo oculto" id="campo-ano">
+            <label class="rot" for="ano">Ano de entrega</label>
+            <input class="entrada" id="ano" type="number" min="2000" max="2100" step="1" placeholder="Ex.: 2026" />
+          </div>
         </div>
 
         <div class="campo">
@@ -270,10 +283,14 @@ const ETAPAS_PADRAO = [
         </div>
 
         <div class="campo">
-          <label class="rot" for="descricao">Descrição curta</label>
+          <div class="rot-linha">
+            <label class="rot" for="descricao">Descrição curta</label>
+            <button class="gerar" type="button" data-gerar="descricao">Escrever a partir da ficha</button>
+          </div>
           <input class="entrada" id="descricao" type="text" maxlength="160"
                  placeholder="Aparece na busca do Google e no topo da página" />
           <span class="dica"><i id="conta">0</i>/160</span>
+          <span class="dica dica--ruim oculto" id="gerar-erro-descricao"></span>
         </div>
 
         <div class="campo">
@@ -287,9 +304,10 @@ const ETAPAS_PADRAO = [
           </div>
         </div>
 
-        <!-- galeria, só na edição: as fotos atuais com ✕ e o botão de somar -->
+        <!-- galeria: as fotos atuais com ✕ e o botão de somar -->
         <div class="campo oculto" id="campo-galeria">
           <span class="rot">Galeria da obra</span>
+          <span class="dica dica-bloco">Fotos da obra pronta. As fotos de cada etapa vão nas etapas, mais abaixo.</span>
           <div class="miniaturas" id="galeria"></div>
           <label class="solta solta--peq" for="galeria-novas">
             <input id="galeria-novas" type="file" accept="image/*" multiple hidden />
@@ -298,28 +316,24 @@ const ETAPAS_PADRAO = [
         </div>
 
         <div class="campo">
-          <label class="rot" for="texto">Texto da obra</label>
-          <textarea class="entrada" id="texto" rows="5"
-                    placeholder="Como foi a execução, o que tem na pista..."></textarea>
-        </div>
-
-        <!-- situação e destaque, só na edição -->
-        <div class="campo oculto" id="campo-situacao">
-          <span class="rot">Situação</span>
-          <div class="pastilhas">
-            <button class="pastilha" type="button" data-status="em_execucao">Em execução</button>
-            <button class="pastilha" type="button" data-status="concluida">Concluída</button>
+          <div class="rot-linha">
+            <label class="rot" for="texto">Texto da obra</label>
+            <button class="gerar" type="button" data-gerar="texto">Escrever a partir da ficha</button>
           </div>
-
-          <label class="lembrar">
-            <input type="checkbox" id="destaque" />
-            <span>Mostrar entre os destaques da home</span>
-          </label>
+          <textarea class="entrada" id="texto" rows="7"
+                    placeholder="Como foi a execução, o que tem na pista..."></textarea>
+          <span class="dica dica--ruim oculto" id="gerar-erro-texto"></span>
+          <span class="dica">Cada Enter vira um parágrafo no site. Os modelos usam só o que está na ficha — confira e complete.</span>
         </div>
+
+        <label class="lembrar">
+          <input type="checkbox" id="destaque" />
+          <span>Mostrar entre os destaques da home</span>
+        </label>
       </div>
 
       <!-- etapas -->
-      <div class="campo">
+      <div class="campo" id="campo-etapas">
         <div class="cabeca-etapas">
           <span class="rot">Etapas</span>
           <b class="pct-atual mono-sm" id="pct">0%</b>
@@ -525,12 +539,20 @@ const ETAPAS_PADRAO = [
     </div>
   </div>
 
-  <script type="application/json" id="dados" set:html={JSON.stringify({ obras, hoje, ETAPAS_PADRAO, miniaturas, vitrine, principalMini, originalMini, numerosBase, numerosAtuais, somaConcluidas, depoimentos })} />
+  <script type="application/json" id="dados" set:html={JSON.stringify({ obras, ETAPAS_PADRAO, miniaturas, vitrine, principalMini, originalMini, numerosBase, numerosAtuais, somaConcluidas, depoimentos })} />
 
   <script>
     const dados = JSON.parse(document.getElementById('dados').textContent);
     const $ = (id) => document.getElementById(id);
     const milhar = (n) => Math.round(n).toLocaleString('pt-BR');
+
+    // Data de hoje no aparelho de quem usa. Antes vinha do build: o painel
+    // gravava o dia em que o site foi gerado, e toda atualização saía com a
+    // mesma data velha — o cartão da capa some 45 dias depois dela.
+    const hoje = () => {
+      const d = new Date();
+      return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    };
 
     // ── rascunho ───────────────────────────────────────────────────
     // Cada tela salva aqui em vez de publicar. A barra de baixo mostra o
@@ -785,7 +807,19 @@ const ETAPAS_PADRAO = [
     let galeria = [];          // fotos que ficam: texto = já publicada, objeto = nova
     let statusEdit = 'concluida';
     let chaveAtual = null;     // chave no rascunho da obra aberta no formulário
+    let textoOriginal = '';    // texto como estava: sem mexer, não é reformatado
+    let etapasOriginais = '[]'; // para saber se o andamento mudou na edição
+    let retrato = '';          // a tela como abriu — para avisar antes de perder
     const tiposEscolhidos = new Set();
+
+    // "Voltar" ou trocar de obra com mudança não salva: pergunta antes.
+    // Perder fotos escolhidas no celular sem aviso era o pior caso.
+    const fotografar = () => {
+      retrato = JSON.stringify(montarEnvio());
+      recomecarModelos();
+    };
+    const sujo = () => retrato !== '' && JSON.stringify(montarEnvio()) !== retrato;
+    const podeSair = () => !sujo() || confirm('Sair sem salvar? O que você mudou nesta tela se perde.');
 
     // ── fotos ──────────────────────────────────────────────────────
     // Reduz no próprio celular antes de subir: a original de 5 MB iria
@@ -878,7 +912,14 @@ const ETAPAS_PADRAO = [
         lixo.className = 'tirar';
         lixo.textContent = '✕';
         lixo.title = 'Tirar esta etapa';
-        lixo.onclick = () => { etapas.splice(i, 1); pintarEtapas(); pintarProgresso(); };
+        lixo.onclick = () => {
+          const n = etapas[i].fotos.length;
+          const aviso = 'Tirar a etapa "' + (etapas[i].nome || 'sem nome') + '"' + (n ? ' e as ' + n + ' foto(s) dela' : '') + '?';
+          if (!confirm(aviso)) return;
+          etapas.splice(i, 1);
+          pintarEtapas();
+          pintarProgresso();
+        };
 
         topo.append(nome, peso, lixo);
 
@@ -891,7 +932,7 @@ const ETAPAS_PADRAO = [
           b.textContent = rotulo;
           b.onclick = () => {
             etapas[i].situacao = valor;
-            if (valor === 'feita' && !etapas[i].data) etapas[i].data = dados.hoje;
+            if (valor === 'feita' && !etapas[i].data) etapas[i].data = hoje();
             pintarEtapas();
             pintarProgresso();
           };
@@ -905,7 +946,7 @@ const ETAPAS_PADRAO = [
           const data = document.createElement('input');
           data.className = 'entrada entrada--data';
           data.type = 'date';
-          data.value = e.data || dados.hoje;
+          data.value = e.data || '';
           data.oninput = () => { etapas[i].data = data.value; };
           extra.append(data);
         }
@@ -1015,10 +1056,45 @@ const ETAPAS_PADRAO = [
       editorFotos($('galeria'), galeria, { destacarPrimeira: true, aoMudar: pintarGaleria });
     }
 
+    // A situação decide o resto da tela. Obra nova já entregue não tem
+    // andamento: entra sem etapas, com galeria. (Sem essa opção, a Pista
+    // Laguna foi cadastrada "em execução" e as 21 fotos foram parar numa
+    // etapa só — não havia galeria na obra nova.)
+    function pintarSituacao() {
+      pintarStatus();
+      const entregue = statusEdit === 'concluida';
+      $('campo-ano').classList.toggle('oculto', !entregue);
+      $('campo-etapas').classList.toggle('oculto', modo === 'nova' && entregue);
+      $('situacao-dica').textContent =
+        modo === 'nova'
+          ? entregue
+            ? 'Entra direto no portfólio, com galeria de fotos e sem barra de andamento.'
+            : 'Entra com barra de andamento e aparece no cartão da capa.'
+          : entregue && atual?.status === 'em_execucao'
+            ? 'Ao publicar, a obra sai do cartão da capa e a área dela entra no total de m² do site.'
+            : '';
+    }
+
+    // O endereço da página sai do nome na hora do cadastro e não muda mais.
+    // Mostrar antes evita erro de digitação eterno no endereço.
+    function pintarEndereco() {
+      const slug = atual?.slug ?? slugificar($('nome').value);
+      const repetido = modo === 'nova' && slug && dados.obras.some((o) => o.slug === slug);
+      $('endereco').textContent = !slug
+        ? ''
+        : 'Endereço da página: /obras/' + slug +
+          (atual?.slug ? ' (não muda com o nome)' : '') +
+          (repetido ? ' — já existe uma obra com esse endereço' : '');
+      $('endereco').classList.toggle('dica--ruim', Boolean(repetido));
+    }
+
     function limparFicha() {
-      for (const id of ['nome', 'cidade', 'area', 'cliente', 'duracao', 'descricao', 'texto']) {
+      for (const id of ['nome', 'cidade', 'area', 'cliente', 'duracao', 'descricao', 'texto', 'ano']) {
         $(id).value = '';
       }
+      textoOriginal = '';
+      statusEdit = 'em_execucao';
+      $('destaque').checked = true;
       $('uf').value = 'SC';
       $('conta').textContent = '0';
       tiposEscolhidos.clear();
@@ -1028,6 +1104,7 @@ const ETAPAS_PADRAO = [
       $('capa-txt').textContent = 'Escolher foto';
       $('capa-mini').classList.add('oculto');
       galeria = [];
+      pintarGaleria();
     }
 
     // Preenche com o que está publicado. Publicar sem mexer em nada regrava
@@ -1046,9 +1123,11 @@ const ETAPAS_PADRAO = [
       $('area').value = o.area_m2 ?? '';
       $('cliente').value = o.cliente ?? '';
       $('duracao').value = o.duracao ?? '';
+      $('ano').value = o.ano ?? '';
       $('descricao').value = o.descricao_curta ?? '';
       $('conta').textContent = String($('descricao').value.length);
       $('texto').value = o.corpo ?? '';
+      textoOriginal = $('texto').value;
 
       tiposEscolhidos.clear();
       (o.tipo ?? []).forEach((t) => tiposEscolhidos.add(t));
@@ -1072,11 +1151,18 @@ const ETAPAS_PADRAO = [
       pintarGaleria();
 
       statusEdit = o.status ?? 'concluida';
-      pintarStatus();
       $('destaque').checked = Boolean(o.destaque);
     }
 
+    // No site, parágrafo é linha em branco entre um e outro; no celular a
+    // pessoa aperta Enter uma vez. Texto que mexeram passa a ter um
+    // parágrafo por linha — o de Florestópolis saiu num bloco só por isso.
+    // Texto sem mexer vai como está (regra do arquivo byte por byte igual).
+    const paragrafos = (t) =>
+      t.split('\n').map((l) => l.trim()).filter(Boolean).join('\n\n');
+
     function lerFicha() {
+      const texto = $('texto').value;
       return {
         nome: $('nome').value,
         cidade: $('cidade').value,
@@ -1085,8 +1171,9 @@ const ETAPAS_PADRAO = [
         cliente: $('cliente').value,
         duracao: $('duracao').value,
         area_m2: Number($('area').value),
+        ano: Number($('ano').value) || null,
         descricao_curta: $('descricao').value,
-        corpo: $('texto').value,
+        corpo: texto === textoOriginal ? texto : paragrafos(texto),
       };
     }
 
@@ -1105,8 +1192,8 @@ const ETAPAS_PADRAO = [
 
       $('ficha').classList.toggle('oculto', modo === 'andamento');
       $('campo-obra').classList.toggle('oculto', modo === 'nova');
-      $('campo-galeria').classList.toggle('oculto', modo !== 'editar');
-      $('campo-situacao').classList.toggle('oculto', modo !== 'editar');
+      $('campo-galeria').classList.toggle('oculto', modo === 'andamento');
+      $('campo-etapas').classList.remove('oculto');
       $('campo-entregue').classList.toggle('oculto', modo !== 'andamento');
       $('entregue').checked = false;
       $('campo-metragem').classList.add('oculto');
@@ -1133,10 +1220,22 @@ const ETAPAS_PADRAO = [
           }
         }
         carregarObra(sel.value);
-        sel.onchange = () => carregarObra(sel.value);
+        sel.onchange = () => {
+          if (!podeSair()) {
+            sel.value = chaveAtual;
+            return;
+          }
+          carregarObra(sel.value);
+        };
+      }
+      if (modo === 'nova') {
+        etapasOriginais = '[]';
+        pintarSituacao();
+        pintarEndereco();
       }
       pintarEtapas();
       pintarProgresso();
+      fotografar();
     }
 
     // Abre a obra a partir do rascunho, se houver versão salva; senão, do
@@ -1157,7 +1256,12 @@ const ETAPAS_PADRAO = [
       // Só o andamento sugere as etapas padrão. Na edição, obra sem etapas
       // continua sem etapas: inventar seria mudar o que não foi pedido.
       if (etapas.length === 0 && modo === 'andamento') etapas = etapasPadrao();
-      if (modo === 'editar') preencherFicha(atual);
+      etapasOriginais = JSON.stringify(etapasParaEnvio());
+      if (modo === 'editar') {
+        preencherFicha(atual);
+        pintarSituacao();
+        pintarEndereco();
+      }
       if (modo === 'andamento') {
         // Entrega já salva no rascunho volta marcada, com a metragem dela
         $('entregue').checked = atual.status === 'concluida';
@@ -1167,24 +1271,25 @@ const ETAPAS_PADRAO = [
       }
       pintarEtapas();
       pintarProgresso();
+      fotografar();
     }
 
     // "O total do site passa de X para Y": a obra em execução ainda não
     // conta, então entregar soma a metragem final dela ao total de hoje
     function preverMetragem() {
       const m = Number($('metragem-final').value) || 0;
-      const hoje = dados.numerosAtuais.m2;
+      const total = dados.numerosAtuais.m2;
       $('metragem-previsao').textContent =
         m > 0
-          ? 'Ao publicar, o total de m² construídos do site passa de ' + milhar(hoje) +
-            ' para ' + milhar(hoje + m) + ', e as obras entregues de ' + dados.numerosAtuais.obras +
+          ? 'Ao publicar, o total de m² construídos do site passa de ' + milhar(total) +
+            ' para ' + milhar(total + m) + ', e as obras entregues de ' + dados.numerosAtuais.obras +
             ' para ' + (dados.numerosAtuais.obras + 1) + '.'
           : 'Informe a metragem final para a obra entrar na conta do site.';
     }
 
     // ── envio ──────────────────────────────────────────────────────
-    function montarEnvio() {
-      const etapasEnvio = etapas.map((e) => ({
+    const etapasParaEnvio = () =>
+      etapas.map((e) => ({
         nome: e.nome,
         peso: e.peso,
         situacao: e.situacao,
@@ -1192,20 +1297,27 @@ const ETAPAS_PADRAO = [
         fotos: e.fotos || [],
       }));
 
+    function montarEnvio() {
+      const etapasEnvio = etapasParaEnvio();
+
       if (modo === 'nova') {
+        const entregue = statusEdit === 'concluida';
         return {
           ...lerFicha(),
-          status: 'em_execucao',
+          status: statusEdit,
           capa: capaNova,
-          fotos: [],
-          etapas: etapasEnvio,
-          atualizado_em: dados.hoje,
-          destaque: false,
+          fotos: galeria,
+          etapas: entregue ? [] : etapasEnvio,
+          atualizado_em: entregue ? null : hoje(),
+          destaque: $('destaque').checked,
           ordem: 1,
         };
       }
 
       if (modo === 'editar') {
+        // Mexeu no andamento pela edição: a data de atualização acompanha,
+        // senão o cartão da capa some por "obra parada" mesmo andando
+        const mudouAndamento = JSON.stringify(etapasEnvio) !== etapasOriginais;
         return {
           ...atual,
           ...lerFicha(),
@@ -1215,6 +1327,7 @@ const ETAPAS_PADRAO = [
           capa: capaNova ?? atual.capa,
           fotos: galeria,
           etapas: etapasEnvio,
+          atualizado_em: mudouAndamento ? hoje() : atual.atualizado_em,
         };
       }
 
@@ -1226,7 +1339,7 @@ const ETAPAS_PADRAO = [
         ...atual,
         slug: atual.slug,
         etapas: etapasEnvio,
-        atualizado_em: dados.hoje,
+        atualizado_em: hoje(),
         ...(entregue
           ? {
               status: 'concluida',
@@ -1248,7 +1361,15 @@ const ETAPAS_PADRAO = [
       if (!d.capa) e.push('Falta a foto de capa');
       (d.etapas ?? []).forEach((et, i) => {
         if (!String(et.nome ?? '').trim()) e.push('Etapa ' + (i + 1) + ' sem nome');
+        if (!(Number(et.peso) > 0)) e.push('Etapa ' + (i + 1) + ' precisa de peso maior que zero');
       });
+      // Obra nova com o nome de uma que já existe gravaria por cima dela
+      if (modo === 'nova' && dados.obras.some((o) => o.slug === slugificar(d.nome))) {
+        e.push('Já existe uma obra com esse nome no site. Para mexer nela, use "Editar obra"; se é outra obra, mude o nome');
+      }
+      if (modo === 'nova' && d.status === 'em_execucao' && !(d.etapas ?? []).length) {
+        e.push('Obra em execução precisa de ao menos uma etapa — é delas que sai a porcentagem');
+      }
       return e;
     }
 
@@ -1262,6 +1383,8 @@ const ETAPAS_PADRAO = [
       if (erros.length) {
         aviso.className = 'aviso aviso--ruim';
         aviso.innerHTML = '<b>Ainda não dá para salvar.</b><ul><li>' + erros.join('</li><li>') + '</li></ul>';
+        // O aviso fica embaixo do botão: no celular, fora da tela
+        aviso.scrollIntoView({ behavior: 'smooth', block: 'center' });
         return;
       }
 
@@ -1288,6 +1411,7 @@ const ETAPAS_PADRAO = [
     // Cópia da configuração publicada. Publicar sem mexer regrava o
     // vitrine.json igual: o montador normaliza do mesmo jeito que gerou.
     let vt = JSON.parse(JSON.stringify(dados.vitrine));
+    let vtRetrato = '';   // como a capa abriu — para avisar antes de perder
     let escolhendoFoto = -1; // qual linha está com o seletor de foto aberto
     let posicionando = -1;   // qual linha está com o ajuste do marcador aberto
     // Igual ao padrão do Hero.astro: sem ajuste, o marcador fica aqui
@@ -1503,6 +1627,7 @@ const ETAPAS_PADRAO = [
       $('vt-ativa').checked = vt.ativa;
       $('vt-segundos').value = String(vt.segundos);
       escolhendoFoto = -1;
+      vtRetrato = JSON.stringify(vt);
       pintarOpcoesCapa();
       pintarVitrine();
     }
@@ -1523,6 +1648,7 @@ const ETAPAS_PADRAO = [
     };
 
     $('vt-voltar').onclick = () => {
+      if (JSON.stringify(vt) !== vtRetrato && !confirm('Sair sem salvar? O que você mudou nesta tela se perde.')) return;
       $('capa-painel').classList.add('oculto');
       $('inicio').classList.remove('oculto');
     };
@@ -1560,6 +1686,7 @@ const ETAPAS_PADRAO = [
     const UFS = ['AC', 'AL', 'AP', 'AM', 'BA', 'CE', 'DF', 'ES', 'GO', 'MA', 'MT', 'MS', 'MG', 'PA',
       'PB', 'PR', 'PE', 'PI', 'RJ', 'RN', 'RS', 'RO', 'RR', 'SC', 'SP', 'SE', 'TO'];
     let nums = null;
+    let nmRetrato = '';
 
     function pintarNumeros() {
       const c = dados.somaConcluidas;
@@ -1599,12 +1726,14 @@ const ETAPAS_PADRAO = [
       $('nm-aviso').className = 'aviso oculto';
       $('nm-m2').value = nums.fora_do_site.m2;
       $('nm-obras').value = nums.fora_do_site.obras;
+      nmRetrato = JSON.stringify(nums);
       pintarNumeros();
     }
 
     $('nm-m2').oninput = () => { nums.fora_do_site.m2 = Number($('nm-m2').value); pintarNumeros(); };
     $('nm-obras').oninput = () => { nums.fora_do_site.obras = Number($('nm-obras').value); pintarNumeros(); };
     $('nm-voltar').onclick = () => {
+      if (JSON.stringify(nums) !== nmRetrato && !confirm('Sair sem salvar? O que você mudou nesta tela se perde.')) return;
       $('numeros-painel').classList.add('oculto');
       $('inicio').classList.remove('oculto');
     };
@@ -1626,6 +1755,7 @@ const ETAPAS_PADRAO = [
     // Regra do projeto: texto copiado literalmente do post, com o @ de quem
     // escreveu. A tela não oferece "corrigir", e o aviso fica à vista.
     let deps = null;
+    let dpRetrato = '';
     let editandoDep = -1;
 
     function pintarDepoimentos() {
@@ -1698,6 +1828,7 @@ const ETAPAS_PADRAO = [
 
     function abrirDepoimentos() {
       deps = JSON.parse(JSON.stringify(doRascunho('depoimentos') ?? dados.depoimentos));
+      dpRetrato = JSON.stringify(deps);
       editandoDep = -1;
       $('inicio').classList.add('oculto');
       $('depo-painel').classList.remove('oculto');
@@ -1735,6 +1866,8 @@ const ETAPAS_PADRAO = [
 
     $('dp-cancelar').onclick = () => { editandoDep = -1; limparFormDep(); pintarDepoimentos(); };
     $('dp-voltar').onclick = () => {
+      const digitado = $('dp-texto').value.trim();
+      if ((JSON.stringify(deps) !== dpRetrato || digitado) && !confirm('Sair sem salvar? O que você mudou nesta tela se perde.')) return;
       $('depo-painel').classList.add('oculto');
       $('inicio').classList.remove('oculto');
     };
@@ -1777,6 +1910,8 @@ const ETAPAS_PADRAO = [
     });
 
     $('voltar').onclick = () => {
+      if (!podeSair()) return;
+      retrato = '';
       $('form').classList.add('oculto');
       $('inicio').classList.remove('oculto');
       $('aviso').className = 'aviso oculto';
@@ -1798,7 +1933,12 @@ const ETAPAS_PADRAO = [
     });
 
     document.querySelectorAll('[data-status]').forEach((b) => {
-      b.onclick = () => { statusEdit = b.dataset.status; pintarStatus(); };
+      b.onclick = () => {
+        statusEdit = b.dataset.status;
+        // Entregue sem ano: entra o ano corrente, que dá para corrigir
+        if (statusEdit === 'concluida' && !$('ano').value) $('ano').value = new Date().getFullYear();
+        pintarSituacao();
+      };
     });
 
     $('galeria-novas').onchange = async () => {
@@ -1812,6 +1952,155 @@ const ETAPAS_PADRAO = [
     };
 
     $('descricao').oninput = () => { $('conta').textContent = $('descricao').value.length; };
+    $('nome').oninput = pintarEndereco;
+
+    // ── modelos de texto ───────────────────────────────────────────
+    // Escreve a descrição curta e o texto da obra com o que está na ficha:
+    // tipo, área, cidade, estado, cliente, período, ano e etapas. Nada que
+    // não esteja nela — regra do projeto, nenhum dado sem origem. Cada
+    // clique traz outro modelo; a pessoa confere e completa.
+    const ESTADOS = {
+      AC: 'Acre', AL: 'Alagoas', AP: 'Amapá', AM: 'Amazonas', BA: 'Bahia', CE: 'Ceará',
+      DF: 'Distrito Federal', ES: 'Espírito Santo', GO: 'Goiás', MA: 'Maranhão', MT: 'Mato Grosso',
+      MS: 'Mato Grosso do Sul', MG: 'Minas Gerais', PA: 'Pará', PB: 'Paraíba', PR: 'Paraná',
+      PE: 'Pernambuco', PI: 'Piauí', RJ: 'Rio de Janeiro', RN: 'Rio Grande do Norte',
+      RS: 'Rio Grande do Sul', RO: 'Rondônia', RR: 'Roraima', SC: 'Santa Catarina',
+      SP: 'São Paulo', SE: 'Sergipe', TO: 'Tocantins',
+    };
+    const emLista = (xs) => (xs.length <= 1 ? xs[0] ?? '' : xs.slice(0, -1).join(', ') + ' e ' + xs[xs.length - 1]);
+    const maiuscula = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+    const minuscula = (s) => s.charAt(0).toLowerCase() + s.slice(1);
+
+    // "pista de skate bowl e street", "reforma de pista de skate street"
+    function oQueE(tipos) {
+      const estilos = tipos.filter((t) => t !== 'Reforma').map((t) => t.toLowerCase());
+      const pista = 'pista de skate' + (estilos.length ? ' ' + emLista(estilos) : '');
+      return (tipos.includes('Reforma') ? 'reforma de ' : '') + pista;
+    }
+
+    // "para a Prefeitura de Laguna" / "para o Instituto X". Sigla ou nome
+    // sem gênero claro vira frase à parte, para não errar o artigo.
+    const FEMININO = ['prefeitura', 'universidade', 'secretaria', 'fundação', 'associação', 'federação',
+      'confederação', 'câmara', 'escola', 'empresa', 'construtora', 'igreja', 'liga', 'comunidade'];
+    const MASCULINO = ['município', 'governo', 'instituto', 'centro', 'clube', 'condomínio', 'shopping',
+      'estado', 'departamento', 'colégio', 'parque', 'grupo', 'sesc', 'sesi', 'senai'];
+    function cliente(c) {
+      const nome = String(c ?? '').trim();
+      if (!nome) return { para: '', frase: '' };
+      const primeira = nome.split(/\s+/)[0].toLowerCase();
+      if (FEMININO.includes(primeira)) return { para: 'para a ' + nome, frase: '' };
+      if (MASCULINO.includes(primeira)) return { para: 'para o ' + nome, frase: '' };
+      return { para: '', frase: 'Contratante: ' + nome + '.' };
+    }
+
+    function modelo(campo, vez) {
+      const f = lerFicha();
+      const falta = [];
+      if (!f.tipo.length) falta.push('o tipo');
+      if (!(f.area_m2 > 0)) falta.push('a área');
+      if (!f.cidade.trim()) falta.push('a cidade');
+      if (falta.length) return { erro: 'Para escrever o modelo, preencha antes ' + emLista(falta) + '.' };
+
+      const entregue = statusEdit === 'concluida' || (modo === 'andamento' && $('entregue').checked);
+      const oque = oQueE(f.tipo);
+      const area = f.area_m2.toLocaleString('pt-BR') + ' m²';
+      const cidade = f.cidade.trim();
+      const local = cidade + '/' + f.uf;
+      const estado = ESTADOS[f.uf] ?? f.uf;
+      const { para, frase } = cliente(f.cliente);
+      const comPara = para ? ', ' + para : '';
+      const ano = f.ano ? String(f.ano) : '';
+      const periodo = f.duracao.trim();
+      const reforma = f.tipo.includes('Reforma');
+
+      if (campo === 'descricao') {
+        const opcoes = entregue
+          ? [
+              (p) => maiuscula(oque) + ' com ' + area + ' executada em concreto em ' + local + p + (ano ? ', entregue em ' + ano : '') + '.',
+              (p) => 'Execução de ' + oque + ' com ' + area + ' em ' + local + p + '. Obra entregue' + (ano ? ' em ' + ano : '') + '.',
+            ]
+          : [
+              (p) => 'Execução de ' + oque + ' com ' + area + ' em ' + local + p + '.',
+              (p) => maiuscula(oque) + ' de ' + area + ' em construção em ' + local + p + '. Acompanhe o andamento.',
+            ];
+        const montar = opcoes[vez % opcoes.length];
+        // Cabe em 160? Senão sai o cliente; ainda assim não cabe, corta.
+        let t = montar(comPara);
+        if (t.length > 160) t = montar('');
+        return { texto: t.slice(0, 160) };
+      }
+
+      // Texto da obra: três parágrafos curtos
+      const nomesEtapas = (modo === 'nova' && entregue ? [] : etapas)
+        .map((e) => String(e.nome ?? '').trim())
+        // "Entrega" é marco, não serviço: fica fora da frase das etapas
+        .filter((n) => n && n.toLowerCase() !== 'entrega')
+        .map(minuscula);
+      const naRua = etapas.find((e) => e.situacao === 'fazendo');
+
+      const p1 = entregue
+        ? maiuscula(oque) + ' com ' + area + ' executada em ' + cidade + ', ' + estado + comPara +
+          (ano ? ', entregue em ' + ano : '') + '.' + (periodo ? ' Período de execução: ' + periodo + '.' : '')
+        : 'Execução de ' + oque + ' com ' + area + ' em ' + cidade + ', ' + estado + comPara + '.' +
+          (periodo ? ' Período previsto: ' + periodo + '.' : '');
+
+      const p2 = nomesEtapas.length
+        ? entregue
+          ? 'A execução passou pelas etapas de ' + emLista(nomesEtapas) + '.'
+          : 'A obra está em andamento e passa pelas etapas de ' + emLista(nomesEtapas) + '.' +
+            (naRua && naRua.nome ? ' Neste momento, a equipe está na etapa de ' + minuscula(naRua.nome.trim()) + '.' : '')
+        : entregue
+          ? 'A pista foi executada em concreto, com acabamento próprio para a prática do skate.'
+          : 'A pista é executada em concreto, com acabamento próprio para a prática do skate.';
+
+      const fechos = reforma
+        ? [
+            'Com a reforma, ' + cidade + ' recupera um espaço dedicado ao skate, ao esporte e ao lazer.',
+            'A reforma devolve à cidade de ' + cidade + ' um espaço para a prática do skate.',
+          ]
+        : entregue
+          ? [
+              'Com a nova pista, ' + cidade + ' ganha um espaço dedicado ao skate, ao esporte e ao lazer.',
+              'O projeto amplia as opções de esporte e lazer em ' + cidade + ' e fortalece a cena local do skate.',
+            ]
+          : [
+              'Com a conclusão, ' + cidade + ' vai contar com um espaço dedicado ao skate, ao esporte e ao lazer.',
+              'O projeto vai ampliar as opções de esporte e lazer em ' + cidade + ' e fortalecer a cena local do skate.',
+            ];
+
+      return { texto: [p1 + (frase ? ' ' + frase : ''), p2, fechos[vez % fechos.length]].join('\n\n') };
+    }
+
+    const vezDoModelo = { descricao: 0, texto: 0 };
+    const ultimoModelo = { descricao: '', texto: '' };
+    // Outra obra aberta: os modelos recomeçam do primeiro
+    function recomecarModelos() {
+      for (const c of ['descricao', 'texto']) {
+        vezDoModelo[c] = 0;
+        ultimoModelo[c] = '';
+        $('gerar-erro-' + c).classList.add('oculto');
+      }
+      document.querySelectorAll('[data-gerar]').forEach((b) => (b.textContent = 'Escrever a partir da ficha'));
+    }
+    document.querySelectorAll('[data-gerar]').forEach((b) => {
+      b.onclick = () => {
+        const campo = b.dataset.gerar;
+        const caixa = $(campo);
+        const r = modelo(campo, vezDoModelo[campo]);
+        const erro = $('gerar-erro-' + campo);
+        erro.textContent = r.erro ?? '';
+        erro.classList.toggle('oculto', !r.erro);
+        if (r.erro) return;
+        // Texto escrito à mão não some sem perguntar
+        const atualTxt = caixa.value.trim();
+        if (atualTxt && atualTxt !== ultimoModelo[campo] && !confirm('Trocar o texto que está no campo pelo modelo?')) return;
+        caixa.value = r.texto;
+        ultimoModelo[campo] = r.texto;
+        vezDoModelo[campo]++;
+        b.textContent = 'Outro modelo';
+        if (campo === 'descricao') $('conta').textContent = String(caixa.value.length);
+      };
+    });
 
     $('capa').onchange = async () => {
       const f = $('capa').files[0];
@@ -1934,6 +2223,32 @@ const ETAPAS_PADRAO = [
 
     .dica { display: block; margin-top: 7px; font-size: 12px; color: var(--gray-500) }
     .dica-bloco { margin: 10px 0 18px; max-width: 54ch }
+    .dica--ruim { color: var(--orange) }
+    #situacao-dica:empty, #endereco:empty { display: none }
+
+    /* rótulo com o botão de modelo na mesma linha */
+    .rot-linha {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 8px;
+    }
+    .rot-linha .rot { margin-bottom: 0 }
+    .gerar {
+      padding: 4px 0;
+      background: none;
+      border: 0;
+      border-bottom: 1px solid currentColor;
+      color: var(--orange);
+      font-family: var(--ff-mono);
+      font-size: 10px;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .gerar:hover { color: var(--white) }
 
     /* tipos */
     .pastilhas { display: flex; flex-wrap: wrap; gap: 8px }

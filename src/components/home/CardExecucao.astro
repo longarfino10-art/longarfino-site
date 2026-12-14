@@ -12,28 +12,37 @@ import { calcularProgresso } from '../../lib/progresso';
 
 const todas = await getCollection('obras');
 
-// Havendo mais de uma obra na rua, vence a de atualização mais recente.
-const obra =
-  todas
-    .filter((o) => o.data.status === 'em_execucao' && o.data.etapas.length > 0)
-    .sort(
-      (a, b) =>
-        (b.data.atualizado_em?.getTime() ?? 0) - (a.data.atualizado_em?.getTime() ?? 0),
-    )[0] ?? null;
+// Até três obras na rua, a de atualização mais recente primeiro. Com uma
+// só, o cartão é o de sempre (porcentagem grande); com duas ou três, vira
+// uma lista compacta dentro do mesmo cartão — um cartão por obra empilharia
+// demais sobre a foto da capa.
+const MAX_OBRAS = 3;
+const obras = todas
+  .filter((o) => o.data.status === 'em_execucao' && o.data.etapas.length > 0)
+  .sort(
+    (a, b) =>
+      (b.data.atualizado_em?.getTime() ?? 0) - (a.data.atualizado_em?.getTime() ?? 0),
+  )
+  .slice(0, MAX_OBRAS)
+  .map((o) => ({
+    href: '/obras/' + o.id,
+    nome: o.data.nome,
+    lugar: o.data.cidade + '/' + o.data.uf,
+    pct: calcularProgresso(o.data.etapas),
+    atualizado: o.data.atualizado_em ? o.data.atualizado_em.toISOString() : '',
+  }));
 
-const pct = obra ? calcularProgresso(obra.data.etapas) : null;
-const quando = obra?.data.atualizado_em;
+const uma = obras.length === 1 ? obras[0] : null;
 
 // Template literal em atributo `style` quebra a tag no Astro — concatenar.
 // Vai como variável, não como width: quem anima até ela é o CSS.
-const largura = '--alvo:' + pct + '%';
+const largura = (pct: number) => '--alvo:' + pct + '%';
 ---
 
-{obra && pct !== null && (
-  <a
-    class="card-exec"
-    href={'/obras/' + obra.id}
-    data-atualizado={quando ? quando.toISOString() : ''}
+{obras.length > 0 && (
+  <div
+    class={'card-exec' + (uma ? '' : ' card-exec--lista')}
+    data-card-exec
   >
     <span class="card-icone" aria-hidden="true">
       <!-- Capacete de obra. A aba é mais larga e mais grossa que o domo:
@@ -48,55 +57,88 @@ const largura = '--alvo:' + pct + '%';
         stroke-linecap="round"
         stroke-linejoin="round"
       >
-        <!-- aba: retângulo largo na base, o que dá a leitura do objeto -->
         <path d="M4 38v-4a2 2 0 0 1 2-2h36a2 2 0 0 1 2 2v4z" />
-        <!-- laterais do casco, subindo da aba até a crista -->
         <path d="M8 32v-8a12 12 0 0 1 12-12" />
         <path d="M28 12a12 12 0 0 1 12 12v8" />
-        <!-- crista do capacete, entre as duas laterais -->
         <path d="M20 20V10a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v10" />
       </svg>
     </span>
 
-    <span class="card-corpo">
-      <span class="card-titulo">
-        Obra <b>em execução</b>
-      </span>
-      <span class="card-obra">{obra.data.nome} — {obra.data.cidade}/{obra.data.uf}</span>
-
-      <span
-        class="card-trilho"
-        role="progressbar"
-        aria-valuenow={pct}
-        aria-valuemin="0"
-        aria-valuemax="100"
-        aria-label={'Andamento da obra ' + obra.data.nome}
-      >
-        <span class="card-fill" style={largura}></span>
-      </span>
-    </span>
-
-    <span class="card-pct">{pct}<i>%</i></span>
-  </a>
+    {uma ? (
+      <a class="card-linha card-linha--unica" href={uma.href} data-atualizado={uma.atualizado}>
+        <span class="card-corpo">
+          <span class="card-titulo">Obra <b>em execução</b></span>
+          <span class="card-obra">{uma.nome} — {uma.lugar}</span>
+          <span
+            class="card-trilho"
+            role="progressbar"
+            aria-valuenow={uma.pct}
+            aria-valuemin="0"
+            aria-valuemax="100"
+            aria-label={'Andamento da obra ' + uma.nome}
+          >
+            <span class="card-fill" style={largura(uma.pct)}></span>
+          </span>
+        </span>
+        <span class="card-pct">{uma.pct}<i>%</i></span>
+      </a>
+    ) : (
+      <div class="card-corpo">
+        <span class="card-titulo">
+          Obras <b>em execução</b> <span class="card-conta" data-conta>· {obras.length}</span>
+        </span>
+        <ul class="card-lista">
+          {obras.map((o) => (
+            <li data-atualizado={o.atualizado}>
+              <a class="card-linha" href={o.href}>
+                <span class="card-obra">{o.nome} — {o.lugar}</span>
+                <span class="card-pct-peq">{o.pct}<i>%</i></span>
+                <span
+                  class="card-trilho"
+                  role="progressbar"
+                  aria-valuenow={o.pct}
+                  aria-valuemin="0"
+                  aria-valuemax="100"
+                  aria-label={'Andamento da obra ' + o.nome}
+                >
+                  <span class="card-fill" style={largura(o.pct)}></span>
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    )}
+  </div>
 
   <script is:inline>
     // Barra parada passa impressão de empresa parada: passados 45 dias sem
-    // atualização, o cartão sai do ar. O site é estático, então a conta roda
-    // no navegador. `is:inline` para valer antes da pintura, sem salto.
+    // atualização, a obra sai do cartão; sem nenhuma, o cartão sai do ar.
+    // O site é estático, então a conta roda no navegador. `is:inline` para
+    // valer antes da pintura, sem salto.
     (function () {
       var c = document.currentScript && document.currentScript.previousElementSibling;
-      if (!c || !c.classList.contains('card-exec')) return;
-      var q = c.getAttribute('data-atualizado');
-      if (!q) return;
-      if ((Date.now() - Date.parse(q)) / 86400000 > 45) c.remove();
+      if (!c || !c.hasAttribute('data-card-exec')) return;
+      var velhas = function (el) {
+        var q = el.getAttribute('data-atualizado');
+        return q && (Date.now() - Date.parse(q)) / 86400000 > 45;
+      };
+      c.querySelectorAll('[data-atualizado]').forEach(function (el) {
+        if (velhas(el)) el.remove();
+      });
+      var restam = c.querySelectorAll('[data-atualizado]').length;
+      if (!restam) return c.remove();
+      var conta = c.querySelector('[data-conta]');
+      if (conta) conta.textContent = '· ' + restam;
     })();
   </script>
 )}
 
 <style>
   .card-exec {
+    position: relative;
     display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-columns: auto minmax(0, 1fr);
     align-items: center;
     gap: clamp(16px, 1.8vw, 26px);
     width: clamp(320px, 36vw, 560px);
@@ -110,6 +152,44 @@ const largura = '--alvo:' + pct + '%';
     background: rgba(10, 10, 10, .9);
     border-color: var(--line-2);
   }
+
+  /* Uma obra só: o cartão inteiro é o link, como sempre foi */
+  .card-linha--unica {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: clamp(16px, 1.8vw, 26px);
+  }
+  .card-linha--unica::after { content: ""; position: absolute; inset: 0 }
+
+  /* Duas ou três: uma linha por obra — nome, porcentagem e barra fina */
+  .card-conta { color: var(--gray-500) }
+  .card-lista {
+    list-style: none;
+    margin: 12px 0 0;
+    padding: 0;
+    display: grid;
+    gap: 12px;
+  }
+  .card-lista .card-linha {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: baseline;
+    column-gap: 14px;
+  }
+  .card-lista .card-obra { margin-top: 0; transition: color .25s var(--ease) }
+  .card-lista .card-linha:hover .card-obra { color: var(--white) }
+  .card-lista .card-trilho { grid-column: 1 / -1; height: 3px; margin-top: 7px }
+  .card-pct-peq {
+    font-family: var(--ff-display);
+    font-size: clamp(1.25rem, 1.5vw, 1.6rem);
+    line-height: 1;
+    color: var(--white);
+  }
+  .card-pct-peq i { font-style: normal; font-size: .62em }
+  /* As barras enchem uma depois da outra */
+  .card-lista li:nth-child(2) .card-fill { animation-delay: .6s }
+  .card-lista li:nth-child(3) .card-fill { animation-delay: .85s }
 
   .card-icone {
     display: block;
@@ -207,5 +287,8 @@ const largura = '--alvo:' + pct + '%';
   @media (max-width: 860px) {
     .card-exec { width: 100% }
     .card-icone { padding-right: 14px }
+    /* Lista no celular: o capacete sai para o nome da obra caber inteiro */
+    .card-exec--lista { grid-template-columns: minmax(0, 1fr) }
+    .card-exec--lista .card-icone { display: none }
   }
 </style>

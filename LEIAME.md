@@ -22,6 +22,15 @@ marcadas, não se digita.
 final**. Ao publicar, a metragem entra no total de m² do site e a obra conta
 como entregue. O cartão sai da home e as etapas viram "Como foi feita".
 
+**Obra nova:** escolha logo em cima se está **Em execução** (entra com barra de
+andamento e no cartão da capa) ou **Já entregue** (entra com galeria de fotos
+e ano). Embaixo do nome aparece o endereço que a página vai ter — confira a
+grafia, ele não muda depois.
+
+**Texto pronto:** em Descrição curta e Texto da obra, **Escrever a partir da
+ficha** monta o texto com o que está preenchido. Apertar de novo traz outro
+modelo. Confira e complete — ele não inventa nada que não esteja na ficha.
+
 **Para corrigir qualquer obra:** **Editar obra**. O que você não mexer continua
 exatamente igual.
 

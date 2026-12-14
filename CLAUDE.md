@@ -118,11 +118,13 @@ frontmatter — ver `src/lib/progresso.ts`. Etapa em andamento conta metade do
 peso. É a mesma regra de sempre: nenhum número sem origem conferível.
 
 - `ProgressoObra.astro` — a barra (fio de 2px + número em mono)
-- `CardExecucao.astro` — o cartão no Hero, some sozinho sem obra na rua
+- `CardExecucao.astro` — o cartão no Hero: até 3 obras em execução, a mais
+  recém-atualizada primeiro. Uma obra mostra o cartão grande; duas ou mais,
+  uma lista com barra fina. Some sozinho sem obra na rua
 - `Andamento.astro` — linha do tempo; vira "Como foi feita" quando conclui
 
-O cartão do Hero desaparece após 45 dias sem atualização, por um script
-`is:inline`. Barra parada passa impressão de empresa parada, e o site é
+Cada obra do cartão desaparece após 45 dias sem atualização, por um script
+`is:inline` (sem nenhuma, o cartão inteiro sai). Barra parada passa impressão de empresa parada, e o site é
 estático: essa conta tem de rodar no navegador, não no build.
 
 ## Painel /admin
@@ -138,8 +140,22 @@ Tela própria, com a identidade do site. Três peças:
 As fotos são reduzidas no celular (2000px, JPEG 0.82) antes de subir.
 
 Seis telas: **andamento** (só obras em execução; "Obra entregue" conclui e
-pede a metragem final), **obra nova**, **editar** (qualquer obra; galeria com
-miniaturas do build), **capa do site**, **depoimentos**, **números do site**.
+pede a metragem final), **obra nova** (escolhe "Em execução" ou "Já
+entregue": entregue entra sem etapas, com galeria e ano), **editar** (qualquer
+obra; galeria com miniaturas do build), **capa do site**, **depoimentos**,
+**números do site**.
+
+- **Data de hoje sai do aparelho**, nunca do build (`hoje()`). Antes vinha do
+  build e todo `atualizado_em` saía com a data em que o site foi gerado.
+- Na edição, `atualizado_em` só muda se as etapas mudaram.
+- Obra nova mostra o endereço (`/obras/<slug>`) enquanto digita e recusa nome
+  de obra que já existe — gravaria por cima.
+- Texto da obra que foi mexido é normalizado para um parágrafo por linha;
+  sem mexer, vai como está (regra do byte por byte).
+- "Escrever a partir da ficha" gera descrição curta e texto **só com o que
+  está na ficha** (tipo, área, cidade, cliente, período, ano, etapas). Cada
+  clique traz outro modelo; nunca troca texto escrito à mão sem perguntar.
+- Sair de uma tela com mudança não salva pergunta antes.
 
 **Rascunho:** nenhuma tela publica sozinha. "Salvar" guarda no IndexedDB do
 aparelho (sobrevive a recarregar; localStorage não aguentaria as fotos), e a

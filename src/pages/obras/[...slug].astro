@@ -9,6 +9,7 @@ import FichaTecnica from '../../components/obras/FichaTecnica.astro';
 import ProgressoObra from '../../components/obras/ProgressoObra.astro';
 import Andamento from '../../components/obras/Andamento.astro';
 import Trilha from '../../components/layout/Trilha.astro';
+import VerFotos from '../../components/obras/VerFotos.astro';
 import { calcularProgresso, etapaAtual, dataCurta } from '../../lib/progresso';
 
 export const getStaticPaths: GetStaticPaths = async () => {
@@ -66,7 +67,7 @@ const etapa = emExec ? etapaAtual(d.etapas) : null;
     </header>
 
     <!-- Capa em largura total -->
-    <figure class="ph obra-capa">
+    <figure class="ph obra-capa" data-galeria>
       <Image
         src={d.capa}
         alt={`Vista da obra ${d.nome}`}
@@ -90,13 +91,13 @@ const etapa = emExec ? etapaAtual(d.etapas) : null;
     {d.fotos.length > 0 && (
       <section class="sec obra-fotos">
         <span class="eyebrow">Registro da obra</span>
-        <div class="obra-grade">
+        <div class="obra-grade" data-galeria>
           {d.fotos.map((foto, i) => (
             <figure class="ph">
               <Image
                 src={foto}
                 alt={`${d.nome} — foto ${i + 1}`}
-                widths={[600, 1200]}
+                widths={[600, 1200, 1800]}
                 sizes="(max-width: 860px) 100vw, 50vw"
                 loading="lazy"
               />
@@ -120,6 +121,8 @@ const etapa = emExec ? etapaAtual(d.etapas) : null;
       </div>
     </section>
   </article>
+
+  <VerFotos />
 </Base>
 
 <style>

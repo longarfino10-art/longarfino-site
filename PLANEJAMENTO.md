@@ -602,3 +602,22 @@ Propagação em menos de uma hora.
 Descoberto após a virada: o `_redirects` mandava `/contato/` para a âncora da
 home e sequestrava a página nova. Corrigido junto com a regra faltante do
 Abraão e a remoção do mapeamento circular da política de privacidade.
+
+**13/12 — Revisão do painel e fotos no celular.**
+
+Cartão da capa mostra até 3 obras em execução (só aparecia uma). Painel:
+data de hoje vinha do build (todas as obras com 29/11), obra nova sem opção
+de "já entregue" nem galeria (por isso as 21 fotos da Laguna estavam numa
+etapa única), nome repetido gravava por cima de outra obra, texto com Enter
+simples virava um parágrafo só, sair sem salvar perdia tudo calado, etapa com
+fotos apagava sem perguntar. Modelos de texto a partir da ficha.
+
+Dados corrigidos: "Pista Florestóplois" virou Florestópolis (endereço com
+redirect 301 do antigo), Laguna ganhou `ano: 2026` e galeria.
+
+Fotos da obra: toque abre em tela cheia (`VerFotos.astro`), arrasta para a
+próxima, "voltar" do celular fecha. Fotos de etapa no celular viraram faixa
+de arrastar, foto grande.
+
+A conferir com o Lucas: Laguna diz "Prefeitura de Laguna" no texto e
+"Udesc Laguna" no cliente; 260 m² no site e 360 m² neste arquivo.
