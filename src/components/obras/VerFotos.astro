@@ -161,20 +161,23 @@
   }
   .vf-trilho::-webkit-scrollbar { display: none }
 
+  /* A foto inteira sempre, nunca cortada: ocupa a caixa e o contain
+     encaixa. (max-height: 100% não vale dentro de grid com linha
+     automática — a foto deitada passava da tela e perdia a base.)
+     O respiro em cima e embaixo deixa o contador e a legenda fora dela. */
   .vf-quadro {
     flex: 0 0 100%;
     height: 100%;
     margin: 0;
-    display: grid;
-    place-items: center;
+    padding: 56px 0 52px;
+    box-sizing: border-box;
     scroll-snap-align: center;
     scroll-snap-stop: always;
   }
   .vf-quadro img {
-    max-width: 100%;
-    max-height: 100%;
-    width: auto;
-    height: auto;
+    width: 100%;
+    height: 100%;
+    max-width: none;
     object-fit: contain;
   }
 
