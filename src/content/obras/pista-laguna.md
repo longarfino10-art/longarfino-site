@@ -7,7 +7,7 @@ status: "concluida"
 cliente: "Udesc Laguna"
 duracao: "Abr/2026 a Out/2026"
 ano: 2026
-area_m2: 260
+area_m2: 360
 descricao_curta: "Execução de pista de skate street com 260 m² no município de Laguna, em Santa Catarina, em projeto realizado para a Prefeitura de Laguna."
 capa: "./../../assets/obras/pista-laguna/whatsapp-image-2026-11-28-at-21-21-00.jpeg"
 fotos:
@@ -36,7 +36,7 @@ destaque: true
 ordem: 1
 ---
 
-Execução de uma pista de skate street com 260 m² no município de Laguna, Santa Catarina. O projeto foi desenvolvido para a Prefeitura de Laguna, contemplando um espaço dedicado à prática do skate e ao incentivo ao esporte e ao lazer na cidade.
+Execução de uma pista de skate street com 260 m² no município de Laguna, Santa Catarina. O projeto foi desenvolvido para a Prefeitura / Udesc de Laguna, contemplando um espaço dedicado à prática do skate e ao incentivo ao esporte e ao lazer na cidade.
 
 A obra foi executada em concreto, com soluções construtivas voltadas à prática da modalidade street, proporcionando um ambiente para skatistas de diferentes níveis de experiência.
 

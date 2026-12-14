@@ -21,7 +21,8 @@ etapas:
       - "./../../assets/obras/pista-cocau-do-sul/whatsapp-image-2026-11-28-at-21-43-55.jpeg"
   - nome: "Armação, concretagem magro, drenagem"
     peso: 25
-    situacao: "fazendo"
+    situacao: "feita"
+    data: 2026-12-13
     fotos:
       - "./../../assets/obras/pista-cocau-do-sul/cocau-magro.jpeg"
       - "./../../assets/obras/pista-cocau-do-sul/cocau-magro-2.jpeg"
@@ -30,10 +31,22 @@ etapas:
   - nome: "Concretagem"
     peso: 30
     situacao: "a_fazer"
+    fotos:
+      - "./../../assets/obras/pista-cocau-do-sul/whatsapp-image-2026-12-12-at-18-13-43-1.jpeg"
+      - "./../../assets/obras/pista-cocau-do-sul/whatsapp-image-2026-12-12-at-18-13-43-2.jpeg"
+      - "./../../assets/obras/pista-cocau-do-sul/whatsapp-image-2026-12-12-at-18-13-43-3.jpeg"
+      - "./../../assets/obras/pista-cocau-do-sul/whatsapp-image-2026-12-12-at-18-13-43.jpeg"
+      - "./../../assets/obras/pista-cocau-do-sul/whatsapp-image-2026-12-12-at-18-13-44-1.jpeg"
+      - "./../../assets/obras/pista-cocau-do-sul/whatsapp-image-2026-12-12-at-18-13-44-2.jpeg"
+      - "./../../assets/obras/pista-cocau-do-sul/whatsapp-image-2026-12-12-at-18-13-44-3.jpeg"
+      - "./../../assets/obras/pista-cocau-do-sul/whatsapp-image-2026-12-12-at-18-13-44.jpeg"
+      - "./../../assets/obras/pista-cocau-do-sul/whatsapp-image-2026-12-12-at-18-13-45-1.jpeg"
+      - "./../../assets/obras/pista-cocau-do-sul/whatsapp-image-2026-12-12-at-18-13-45-2.jpeg"
+      - "./../../assets/obras/pista-cocau-do-sul/whatsapp-image-2026-12-12-at-18-13-45.jpeg"
   - nome: "Acabamento"
     peso: 20
     situacao: "a_fazer"
-atualizado_em: 2026-11-29
+atualizado_em: 2026-12-13
 destaque: true
 ordem: 1
 ---
