@@ -28,3 +28,6 @@
 # Nome digitado com erro no cadastro (13/12): o endereço antigo leva ao certo
 /obras/pista-florestoplois /obras/pista-florestopolis/ 301
 /obras/pista-florestoplois/ /obras/pista-florestopolis/ 301
+# Cocal do Sul estava escrito com U (18/12)
+/obras/pista-cocau-do-sul /obras/pista-cocal-do-sul/ 301
+/obras/pista-cocau-do-sul/ /obras/pista-cocal-do-sul/ 301

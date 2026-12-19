@@ -621,3 +621,6 @@ de arrastar, foto grande.
 
 A conferir com o Lucas: Laguna diz "Prefeitura de Laguna" no texto e
 "Udesc Laguna" no cliente; 260 m² no site e 360 m² neste arquivo.
+
+**18/12 — Cocal do Sul.** A cidade estava escrita com U em toda a ficha,
+no endereço e nas fotos. Corrigido, com redirect 301 do endereço antigo.
